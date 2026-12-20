@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ψ·orbital — quantum wave function visualizer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <div id="app">
+    <aside id="panel">
+      <div class="hd"><b>ψ<span>·orbital</span></b><small>interactive quantum wave-function visualizer</small></div>
+
+      <section>
+        <h2>Model</h2>
+        <div class="row"><label>Model</label>
+          <select id="model">
+            <option value="h">Hydrogenic — exact</option>
+            <option value="s">Slater — ≈ multi-electron</option>
+          </select>
+        </div>
+        <div class="row"><label>Element</label><select id="el"></select></div>
+        <div class="row"><label>Quality</label>
+          <select id="qsel">
+            <option value="auto">auto</option>
+            <option value="low">low</option>
+            <option value="med">med</option>
+            <option value="high">high</option>
+          </select>
+        </div>
+        <div id="modelInfo" class="info"></div>
+      </section>
+
+      <section>
+        <h2>Orbital 1</h2>
+        <div class="row"><label>n</label><input type="range" id="n1" min="1" max="8" step="1" value="2"><span
+            class="val" id="n1v"></span></div>
+        <div class="row"><label>l</label>
+          <div class="lbtns" id="l1b"></div>
+        </div>
+        <div class="row"><label>m</label><input type="range" id="m1" step="1" value="0"><span class="val"
+            id="m1v"></span></div>
+        <div id="orbName" class="info"></div>
+      </section>
+
+      <section>
+        <h2>Superposition ψ = c₁ψ₁ + c₂ψ₂</h2>
+        <div class="cb"><input type="checkbox" id="sup"><label for="sup">activate second orbital</label></div>
+        <div class="row"><label>n₂</label><input type="range" id="n2" min="1" max="8" step="1" value="1"><span
+            class="val" id="n2v"></span></div>
+        <div class="row"><label>l₂</label>
+          <div class="lbtns" id="l2b"></div>
+        </div>
+        <div class="row"><label>m₂</label><input type="range" id="m2" step="1" value="0"><span class="val"
+            id="m2v"></span></div>
+        <div class="row"><label>mix k = c₂/c₁</label><input type="range" id="mix" min="0" max="200" step="5"
+            value="100"><span class="val" id="mixv"></span></div>
+        <div class="row"><label>initial phase φ₀</label><input type="range" id="ph0" min="0" max="360" step="5"
+            value="0"><span class="val" id="ph0v"></span></div>
+        <div id="supInfo" class="info"></div>
+      </section>
+
+      <section>
+        <h2>Display</h2>
+        <div class="cb"><input type="checkbox" id="dvol" checked><label for="dvol">volumetric cloud (|ψ|²)</label></div>
+        <div class="cb"><input type="checkbox" id="dpts" checked><label for="dpts">probability particles</label></div>
+        <div class="cb"><input type="checkbox" id="diso"><label for="diso">isosurface shell</label></div>
+        <div class="cb"><input type="checkbox" id="autor" checked><label for="autor">slow auto-orbit</label></div>
+        <div class="row"><label>intensity</label><input type="range" id="sBright" min="40" max="400" value="170"><span
+            class="val" id="sBrightv"></span></div>
+        <div class="row"><label>absorption</label><input type="range" id="sAbsorb" min="40" max="1000" value="260"><span
+            class="val" id="sAbsorbv"></span></div>
+        <div class="row"><label>contrast</label><input type="range" id="sContrast" min="15" max="160" value="55"><span
+            class="val" id="sContrastv"></span></div>
+        <div class="row"><label>iso level</label><input type="range" id="sIso" min="1" max="12" value="4"><span
+            class="val" id="sIsov"></span></div>
+        <div class="row"><label>particles</label><input type="range" id="sPcnt" min="5000" max="60000" step="1000"
+            value="30000"><span class="val" id="sPcntv"></span></div>
+      </section>
+
+      <section>
+        <h2>Time</h2>
+        <div class="row"><button class="act" id="play">❚❚ pause</button>
+          <button class="act" id="reset">⟲ t=0</button><span class="val" id="tOut" style="min-width:86px">t = 0.00
+            fs</span>
+        </div>
+        <div class="row"><label>Δt / frame</label><input type="range" id="sSpeed" min="1" max="400" value="25"><span
+            class="val" id="sSpeedv"></span></div>
+      </section>
+
+      <section>
+        <h2>Physics notes</h2>
+        <div class="notes">
+          <b>What you see is not an orbit.</b> It is the probability density |ψ|² of finding the electron — the Bohr
+          picture is superseded by the wave function.<br><br>
+          <b>Color = phase</b> arg ψ (hue wheel); bright m ≠ 0 states show the characteristic phase vortex and
+          circulating probability current.<br><br>
+          <b>Hydrogenic model:</b> exact analytic solutions Rₙₗ(r)·Yₗᵐ — see the normalization checks below.<br>
+          <b>Slater model:</b> semi-empirical rˡe^(−ζr) with Z_eff from Slater’s rules (C 2p → 3.25, matching the
+          classic table).<br><br>
+          <b>Superpositions</b> evolve: |ψ(t)|² beats at ΔE (ħ = 6.582 eV·fs). Degenerate pairs in H (2s/2p, ΔE = 0) are
+          static — the initial phase still tilts the lobes.
+        </div>
+      </section>
+      <div id="checks"></div>
+    </aside>
+
+    <main id="stage">
+      <div id="stageTitle">
+        <div class="big" id="tBig"></div>
+        <div class="sub" id="tSub"></div>
+      </div>
+      <div id="status"></div>
+      <div id="legend">
+        <div><span class="sw" style="background:linear-gradient(90deg,red,magenta,cyan,green,red)"></span>hue = phase
+          arg ψ &nbsp;·&nbsp; brightness = |ψ|²</div>
+        <div><span class="sw" style="background:#57e6a8;border-radius:1px"></span>ring = 1 a₀ = 0.529 Å &nbsp;·&nbsp;
+          drag to orbit · wheel to zoom</div>
+      </div>
+      <div id="chartWrap">
+        <h3>radial distribution 4πr²R²(r)</h3><canvas id="chart" width="280" height="110"></canvas>
+      </div>
+      <div id="busy"><span>COMPUTING ψ…</span></div>
+    </main>
+  </div>
+
+  <script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>
