@@ -8,10 +8,10 @@ shell, and real-time superposition time evolution.
 
 ## Run
 
-Browsers block ES-module imports over `file://`, so serve the folder over HTTP:
+Browsers block ES-module imports over `file://`, so serve the repository root
+over HTTP:
 
 ```sh
-cd examples
 python3 -m http.server 8005
 # open http://localhost:8005/index.html
 ```
@@ -24,7 +24,7 @@ the import map in the HTML.
 
 | file | contents |
 |---|---|
-| `atom-wave-function.html` | markup + import map + module entry only |
+| `index.html` | markup + import map + module entry only |
 | `styles.css` | all styling |
 | `js/physics.js` | pure quantum math: spherical harmonics, radial functions, Slater rules, element data |
 | `js/sampler.js` | prefix-sum CDF + exact \|ψ\|² particle sampling |
@@ -32,3 +32,13 @@ the import map in the HTML.
 | `js/marching.js` | marching-tetrahedra isosurface extraction |
 | `js/scene.js` | three.js stage factory (renderer, camera, controls, nucleus, starfield) |
 | `js/main.js` | app glue: state, build pipeline, UI wiring, render loop |
+| `tests/selftest.mjs` | headless numerical checks (no browser needed) |
+
+## Test
+
+The pure-math modules (physics, sampler, marching) are DOM-free, so their
+correctness is checked with plain Node:
+
+```sh
+node tests/selftest.mjs
+```
